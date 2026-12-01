@@ -1,0 +1,15 @@
+# Local app data: your audio, the database, model weights. Never commit.
+data/
+eval/songs/
+
+# Secrets
+.env
+
+# Tool caches
+graft/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+node_modules/
+dist/

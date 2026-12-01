@@ -10,16 +10,16 @@ Difficulty: ● low, ●● medium, ●●● high.
 **Goal:** the skeleton every module hangs on, proven end to end with a fake analysis.
 
 - [x] Backend project (`uv`, Python 3.11, FastAPI, ruff, pytest) and `uv run studio` entry point
-- [ ] Config from `.env`; data folder layout (`data/studio.db`, `data/projects/`) (data dir + `STUDIO_DATA_DIR` done; `.env` not yet)
-- [ ] SQLite + SQLAlchemy models + first Alembic migration (`projects`, `song_versions` done via `create_all`; Alembic, `assets`, `jobs` not yet)
+- [x] Config from `.env`; data folder layout (`data/studio.db`, `data/projects/`)
+- [x] SQLite + SQLAlchemy models + first Alembic migration (run automatically at startup)
 - [x] Song model v1 in Pydantic (key, tempo map, beats, sections, chords; confidence and source on detected values)
 - [x] Projects API: create, list, get, rename, soft delete
-- [ ] Upload API: validate, decode to WAV with ffmpeg, store as immutable asset, probe duration/sample rate
-- [ ] Audio streaming endpoint with HTTP Range (for the waveform)
-- [ ] Job queue: worker thread, progress, cancel, failure handling; a `demo` job kind
-- [ ] Song API: get current version, save edited version (optimistic version check), list/restore versions (get + save + 409 done; list/restore not yet)
-- [x] MIDI export of a chord timeline (pretty_midi), round-trip tested
-- [ ] Frontend: Vite + React + TS + Tailwind with `Design.md` tokens; project list, create, upload, waveform player
+- [x] Upload API: validate, decode to WAV with ffmpeg, store as immutable asset, probe duration/sample rate
+- [x] Audio streaming endpoint with HTTP Range (for the waveform), plus waveform peaks
+- [x] Job queue: worker thread, progress, cancel, failure handling; a `demo` job kind
+- [x] Song API: get current/any version, save edited version (optimistic version check), list/restore versions
+- [x] MIDI export of a chord timeline (pretty_midi), round-trip tested; download at `/song/chords.mid`
+- [x] Frontend: Vite + React + TS + Tailwind with `Design.md` tokens; project list, create, upload, waveform player, chords → MIDI, demo job
 - [ ] Task (human): update the NVIDIA driver to a version that supports CUDA 12 wheels; confirm `torch.cuda.is_available()`
 
 **Exit check:** create a project, upload a WAV, see and play its waveform, run the demo job with live progress, export a hand-typed chord list as MIDI and open it in FL Studio at the right tempo.
@@ -29,8 +29,9 @@ Difficulty: ● low, ●● medium, ●●● high.
 ## Phase 1: Song Analyzer ●●
 **Goal:** upload a song, get a trustworthy chord timeline you can play along with.
 
-- [ ] 1a. Rhythm: beats, downbeats, tempo map, time signature (all-in-one / Beat This!)
-- [ ] 1b. Key with confidence and alternative
+- [x] 1a. Rhythm: beats, downbeats, tempo map, time signature (Beat This!, ADR 0001; one tempo/meter per song for now)
+- [x] 1b. Key with confidence and alternative (Krumhansl-Kessler profiles on chroma; confidence to be calibrated in 1c)
+- [x] `analyze_song` job + `POST /analyze` + merge rule (edited values kept) + Analyze button and key/BPM summary
 - [ ] 1c. **Chord model bake-off**: evaluate 2–3 chord recognisers on 10 songs the user knows (annotations in `eval/`, mir_eval metrics); pick one and record it as an ADR
 - [ ] 1d. Stem separation (Demucs, chunked, cached) feeding chords and later modules
 - [ ] 1e. Sections (boundaries + labels)

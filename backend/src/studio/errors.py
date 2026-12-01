@@ -24,6 +24,16 @@ class ConflictingVersion(StudioError):
     code = "conflicting_version"
 
 
+class UnsupportedAudio(StudioError):
+    status = 400
+    code = "unsupported_audio"
+
+
+class UploadTooLarge(StudioError):
+    status = 413
+    code = "upload_too_large"
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(StudioError)
     async def _handle(_request: Request, exc: StudioError):

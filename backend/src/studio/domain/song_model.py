@@ -10,12 +10,12 @@ class Provenance(BaseModel):
     source: Literal["detected", "edited", "suggested"] = "detected"
 
 
-class TempoPoint(BaseModel):
+class TempoPoint(Provenance):
     time_s: float
     bpm: float = Field(gt=0)
 
 
-class MeterChange(BaseModel):
+class MeterChange(Provenance):
     time_s: float
     numerator: int = 4
     denominator: int = 4

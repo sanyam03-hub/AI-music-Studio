@@ -17,11 +17,11 @@ class Provenance(BaseModel):
     confidence: float = 1.0          # 0–1
     source: Literal["detected", "edited", "suggested"] = "detected"
 
-class TempoPoint(BaseModel):         # tempo map entry
+class TempoPoint(Provenance):        # tempo map entry; source="edited" when the singer typed it
     time_s: float
     bpm: float
 
-class MeterChange(BaseModel):
+class MeterChange(Provenance):
     time_s: float
     numerator: int                   # 4
     denominator: int                 # 4
@@ -136,6 +136,7 @@ Merge rule: when a job writes new detections, any item whose `source == "edited"
 | POST | `/api/projects/{id}/takes/check` | `{take_asset_id, part_id}` | `Job` (202) |
 | POST | `/api/projects/{id}/master/check` | `{mix_asset_id, target: "youtube" \| "instagram" \| "custom", reference_asset_id?}` | `Job` (202) |
 | POST | `/api/projects/{id}/exports` | `{items: ["chords_midi","stems","harmony_guides","lead","master"], arrangement_id?}` | `Job` (202) |
+| POST | `/api/jobs/demo` | `{project_id?, steps?: 20, delay_s?: 0.1, fail?: false}` (Phase 0 only) | `Job` (202) |
 | GET | `/api/jobs/{job_id}` | | `Job` |
 | GET | `/api/projects/{id}/jobs` | | `[Job]` |
 | POST | `/api/jobs/{job_id}/cancel` | | `Job` |

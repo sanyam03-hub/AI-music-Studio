@@ -1,0 +1,42 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource/jetbrains-mono/500.css';
+@import 'tailwindcss';
+
+/* Tokens from docs/Design.md §2–3. Components use these, never raw colours. */
+@theme {
+  --color-bg: #0e0f13;
+  --color-surface: #16181f;
+  --color-surface-2: #1e212a;
+  --color-border: #2a2e3a;
+  --color-text: #e8e9ed;
+  --color-text-muted: #9aa0ae;
+  --color-accent: #f5a524;
+  --color-accent-ink: #1a1204;
+  --color-harmony: #8b7cf6;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-record: #ef4444;
+
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-bg text-text font-sans text-sm antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

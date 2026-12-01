@@ -72,6 +72,52 @@ def test_saving_a_song_creates_the_next_version_and_stale_saves_conflict(client)
     assert client.get(f"/api/projects/{pid}").json()["current_version"] == 1
 
 
+def _save(client, pid, base, label, note=None):
+    song = {"chords": [{"id": "c1", "start_s": 0, "end_s": 2, "label": label, "source": "edited"}]}
+    body = {"base_version": base, "song": song, "note": note}
+    return client.put(f"/api/projects/{pid}/song", json=body)
+
+
+def test_versions_are_listed_and_an_old_one_can_be_read_and_restored(client):
+    pid = _new_project(client)["id"]
+    _save(client, pid, 0, "C:maj", note="first idea")
+    _save(client, pid, 1, "A:min")
+
+    versions = client.get(f"/api/projects/{pid}/song/versions").json()
+    old = client.get(f"/api/projects/{pid}/song", params={"version": 1}).json()
+    restored = client.post(f"/api/projects/{pid}/song/restore", json={"version": 1})
+
+    assert [(v["version"], v["note"]) for v in versions] == [(2, None), (1, "first idea")]
+    assert old["song"]["chords"][0]["label"] == "C:maj"
+    assert restored.json() == {"version": 3}
+    current = client.get(f"/api/projects/{pid}/song").json()
+    assert current["version"] == 3
+    assert current["song"]["chords"][0]["label"] == "C:maj"
+
+
+def test_reading_a_missing_version_returns_404(client):
+    pid = _new_project(client)["id"]
+
+    assert client.get(f"/api/projects/{pid}/song", params={"version": 7}).status_code == 404
+    assert client.post(f"/api/projects/{pid}/song/restore", json={"version": 7}).status_code == 404
+
+
+def test_current_chords_download_as_midi(client, tmp_path):
+    import pretty_midi
+
+    pid = _new_project(client)["id"]
+    _save(client, pid, 0, "C:maj")
+
+    response = client.get(f"/api/projects/{pid}/song/chords.mid")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "audio/midi"
+    path = tmp_path / "out.mid"
+    path.write_bytes(response.content)
+    notes = pretty_midi.PrettyMIDI(str(path)).instruments[0].notes
+    assert sorted(n.pitch for n in notes) == [48, 52, 55]
+
+
 def test_deleted_project_disappears_from_list_and_lookup(client):
     project = _new_project(client)
 
